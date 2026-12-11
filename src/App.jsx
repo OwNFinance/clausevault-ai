@@ -27,7 +27,7 @@ export default function App() {
   const [copied, setCopied] = useState(false);
 
   // INSERISCI QUI IL TUO LINK DI PAGAMENTO STRIPE DA 49$/MESE
-  const STRIPE_PAYMENT_LINK = "https://buy.stripe.com/test_placeholder";
+ const STRIPE_PAYMENT_LINK = "https://buy.stripe.com/dRm9AT4N6gEz1hE4lBgfu00";
 
   const handleUnlock = () => {
     if (unlockCode.trim().toUpperCase() === 'CVPRO-2026') {
