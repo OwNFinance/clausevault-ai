@@ -1,262 +1,534 @@
-import React, { useState } from 'react';
-import { ShieldAlert, Scale, TrendingDown, FileText, Lock, CheckCircle2, Copy, Sparkles, ArrowRight, Key } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import {
+  ShieldAlert,
+  FileSearch,
+  Scale,
+  Landmark,
+  CheckCircle2,
+  Lock,
+  Sparkles,
+  ArrowRight,
+  KeyRound,
+  Cpu,
+  AlertTriangle,
+  Copy,
+  Check,
+  Building2,
+  Layers
+} from 'lucide-react';
 
-const SAMPLES = {
-  livenation: {
-    name: "Live Nation Entertainment (LYV) — DOJ Antitrust & Breakup Risk",
-    ticker: "LYV",
-    text: "Item 3. Legal Proceedings: On May 23, 2024, the U.S. Department of Justice (DOJ), joined by 30 state and district attorneys general, filed a civil antitrust lawsuit against the Company and Ticketmaster in the Southern District of New York alleging monopolization and other anticompetitive conduct under Sections 1 and 2 of the Sherman Act. The plaintiffs seek structural relief, including the divestiture of Ticketmaster, injunctive relief prohibiting exclusive ticketing contracts, and treble damages on behalf of state entities. Adverse structural remedies could sever high-margin ticketing cash flows from concert promotion operations."
-  },
-  medtech: {
-    name: "Apex BioDevices — FDA Warning Letter & Class Action",
-    ticker: "APBX",
-    text: "Item 1A. Risk Factors: Following an inspection of our facility, the FDA issued a Warning Letter citing significant deviations from Current Good Manufacturing Practice (cGMP) regulations for our flagship cardiac catheter line (38% of FY revenue). Until resolved, the FDA will withhold premarket approval for next-generation devices. Additionally, three securities class action complaints have been filed alleging misleading statements regarding regulatory compliance, alongside product liability claims seeking $145M in compensatory and punitive damages."
-  }
+// I TUOI 3 LINK DI PAGAMENTO STRIPE REALI
+const STRIPE_LINKS = {
+  base: 'https://buy.stripe.com/6oU4gz6Vebkf3pM9FVgfu03',     // $79/mo — Base 3-in-1 Suite
+  advanced: 'https://buy.stripe.com/6oUeVd1AU4VR8K605lgfu02', // $120/mo — Advanced 3-in-1 Suite
+  buffett: 'https://buy.stripe.com/9B6dR93J28834tQcS7gfu01'   // $300/mo — Buffett IC 3-in-1 Suite
 };
 
+const TOOLS = [
+  {
+    id: 'clausevault',
+    name: 'ClauseVault AI',
+    badge: 'SEC Filings & Antitrust',
+    tagline: 'Hidden Liabilities, Reverse Breakup Fees & Material Adverse Effect Traps',
+    icon: FileSearch,
+    placeholder: 'Paste SEC 10-K risk factors, merger agreement covenants, or antitrust breakup clauses here...',
+    sampleText: `SECTION 8.03. Termination Fee. (a) In the event that this Agreement is terminated by Parent or the Company pursuant to Section 8.01(b)(i) (Outside Date) and at the time of such termination any Antitrust Law impediment exists, Parent shall pay the Company a reverse termination fee of $450,000,000; provided, however, that Parent shall have no obligation to divest assets generating more than $85,000,000 in annual EBITDA ("Burdensome Condition").`
+  },
+  {
+    id: 'covenantshield',
+    name: 'CovenantShield AI',
+    badge: 'Private Credit & Leveraged Debt',
+    tagline: 'J.Crew Trapdoors, EBITDA Add-Back Inflation & Collateral Leakage Detection',
+    icon: Landmark,
+    placeholder: 'Paste Credit Agreement negative covenants, Restricted Payments baskets, or Consolidated EBITDA definitions...',
+    sampleText: `Section 6.04. Investments. The Borrower and its Restricted Subsidiaries may make Investments in Unrestricted Subsidiaries in an aggregate amount not to exceed the greater of $125,000,000 and 35% of Consolidated EBITDA, plus any amounts available under the General Restricted Payments Basket, including transfers of Material Intellectual Property provided such transfer is made for bona fide business purposes.`
+  },
+  {
+    id: 'dealparity',
+    name: 'DealParity AI',
+    badge: 'M&A SPA & Working Capital',
+    tagline: 'Net Working Capital Peg Manipulation, Earnout Loopholes & Indemnity Caps',
+    icon: Scale,
+    placeholder: 'Paste Stock Purchase Agreement (SPA) working capital definitions, earnout metrics, or indemnification caps...',
+    sampleText: `Section 2.04. Working Capital Adjustment. "Net Working Capital" shall be calculated in accordance with GAAP consistently applied with the Seller's historical accounting practices; provided that deferred revenue liabilities shall be excluded from Current Liabilities, and obsolete inventory older than 180 days shall be valued at 100% of historical carrying cost.`
+  }
+];
+
+const TIERS = [
+  {
+    id: 'free',
+    name: 'Free Trial',
+    price: '$0',
+    period: '1 institutional audit',
+    subtitle: 'Test any 1 of the 3 software engines once',
+    highlight: false,
+    cta: 'Active by Default',
+    features: [
+      '1 complimentary screening across any single engine',
+      'High-level red-flag overview',
+      'Strict IP trial protection (1 run total)',
+      'No credit card required'
+    ]
+  },
+  {
+    id: 'base',
+    name: 'Base Suite',
+    price: '$79',
+    period: '/month',
+    subtitle: 'All 3 AI Software Engines Included (3-in-1)',
+    highlight: false,
+    cta: 'Subscribe — Base ($79/mo)',
+    link: STRIPE_LINKS.base,
+    features: [
+      '3-in-1 Suite: ClauseVault AI + CovenantShield AI + DealParity AI',
+      'Unlimited Base-tier red-flag screening across all 3 tools',
+      'Executive risk summary & severity scoring',
+      '1 personal license key (up to 2 devices)'
+    ]
+  },
+  {
+    id: 'advanced',
+    name: 'Advanced Suite',
+    price: '$120',
+    period: '/month',
+    subtitle: 'All 3 AI Software Engines Included (3-in-1)',
+    highlight: true,
+    badge: 'MOST POPULAR',
+    cta: 'Subscribe — Advanced ($120/mo)',
+    link: STRIPE_LINKS.advanced,
+    features: [
+      '3-in-1 Suite: ClauseVault AI + CovenantShield AI + DealParity AI',
+      'Deep clause-by-clause forensic breakdown across all 3 tools',
+      'Granular U.S. GAAP & legal precedent citations',
+      'Targeted management & counterparty diligence questions',
+      '1 personal license key (up to 2 devices)'
+    ]
+  },
+  {
+    id: 'buffett',
+    name: 'Buffett IC Suite',
+    price: '$300',
+    period: '/month',
+    subtitle: 'All 3 AI Software Engines Included (3-in-1)',
+    highlight: false,
+    cta: 'Subscribe — Buffett ($300/mo)',
+    link: STRIPE_LINKS.buffett,
+    features: [
+      '3-in-1 Suite: ClauseVault AI + CovenantShield AI + DealParity AI',
+      'Full Investment Committee (IC) Memorandum output',
+      'Downside FCF, leverage & valuation multiple stress-test',
+      'Institutional protective redlines ready for counsel',
+      '1 personal license key (up to 2 devices)'
+    ]
+  }
+];
+
+function getOrCreateDeviceId() {
+  let id = localStorage.getItem('vd_device_id');
+  if (!id) {
+    id = 'dev_' + Math.random().toString(36).substring(2, 15) + Date.now().toString(36);
+    localStorage.setItem('vd_device_id', id);
+  }
+  return id;
+}
+
 export default function App() {
-  const [apiKey, setApiKey] = useState('');
-  const [inputText, setInputText] = useState(SAMPLES.livenation.text);
-  const [ticker, setTicker] = useState('LYV');
+  const [selectedTool, setSelectedTool] = useState(TOOLS[0]);
+  const [selectedTier, setSelectedTier] = useState('free');
+  const [licenseKey, setLicenseKey] = useState('');
+  const [documentText, setDocumentText] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
-  const [scansUsed, setScansUsed] = useState(0);
-  const [isPro, setIsPro] = useState(false);
-  const [unlockCode, setUnlockCode] = useState('');
-  const [showPaywall, setShowPaywall] = useState(false);
+  const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
+  const [checkoutSuccess, setCheckoutSuccess] = useState(false);
 
-  // INSERISCI QUI IL TUO LINK DI PAGAMENTO STRIPE DA 49$/MESE
- const STRIPE_PAYMENT_LINK = "https://buy.stripe.com/dRm9AT4N6gEz1hE4lBgfu00";
+  useEffect(() => {
+    const savedKey = localStorage.getItem('vd_license_key');
+    if (savedKey) {
+      setLicenseKey(savedKey);
+      setSelectedTier('advanced');
+    }
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('checkout') === 'success') {
+      setCheckoutSuccess(true);
+    }
+  }, []);
 
-  const handleUnlock = () => {
-    if (unlockCode.trim().toUpperCase() === 'CVPRO-2026') {
-      setIsPro(true);
-      setShowPaywall(false);
+  const handleSaveKey = (val) => {
+    const cleaned = val.trim().toUpperCase();
+    setLicenseKey(cleaned);
+    if (cleaned) {
+      localStorage.setItem('vd_license_key', cleaned);
     } else {
-      alert('Invalid Pro Access Code. Subscribe via Stripe to receive your code.');
+      localStorage.removeItem('vd_license_key');
     }
   };
 
-  const runAnalysis = async () => {
-    if (!isPro && scansUsed >= 3) {
-      setShowPaywall(true);
+  const handleRunAudit = async () => {
+    setError('');
+    setResult(null);
+
+    if (!documentText || documentText.trim().length < 40) {
+      setError('Please paste at least 40 characters of contractual or financial text to run an institutional audit.');
       return;
     }
-    if (!inputText.trim()) return;
+
+    if (selectedTier !== 'free' && !licenseKey.trim()) {
+      setError('Please enter your Veritas Diligence License Key above, or switch to the Free Trial tier.');
+      return;
+    }
 
     setLoading(true);
     try {
-      if (apiKey.trim()) {
-        const prompt = `You are a senior corporate lawyer and CFI-certified M&A due diligence analyst. Analyze this SEC 10-K excerpt for ticker ${ticker || 'UNKNOWN'} and return ONLY valid JSON with these exact keys:
-        {"riskScore": number 1-100, "severity": "CRITICAL"|"HIGH"|"MODERATE", "financialExposure": string, "multipleImpact": string, "summary": string, "redFlags": [string, string, string], "managementQuestions": [string, string]}
-        Text: ${inputText}`;
+      const response = await fetch('/api/audit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tool: selectedTool.id,
+          tier: selectedTier,
+          licenseKey: licenseKey.trim(),
+          deviceId: getOrCreateDeviceId(),
+          text: documentText
+        })
+      });
 
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey.trim()}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-        });
-        const data = await res.json();
-        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const cleaned = raw.replace(/```json|```/g, '').trim();
-        setResult(JSON.parse(cleaned));
+      const data = await response.json();
+      if (!response.ok) {
+        setError(data.error || 'Audit failed. Please check your license key or try again.');
       } else {
-        await new Promise(r => setTimeout(r, 900));
-        setResult({
-          riskScore: ticker === 'APBX' ? 88 : 84,
-          severity: "CRITICAL",
-          financialExposure: ticker === 'APBX' ? "$145M+ direct claims + 38% revenue freeze" : "$400M–$1.2B treble damages + forced divestiture risk",
-          multipleImpact: "-2.5x to -4.0x EV/EBITDA structural compression",
-          summary: "High-probability regulatory enforcement action threatening core recurring cash flows and vertical integration moat. Standard market consensus underprices non-monetary structural remedies.",
-          redFlags: [
-            "Structural divestiture / injunction risk directly impairs consolidated operating margins",
-            "Treble damages exposure under statutory enforcement multipliers",
-            "Follow-on private plaintiff litigation likely to extend 24–36 months"
-          ],
-          managementQuestions: [
-            "What percentage of consolidated EBITDA relies on the challenged contractual exclusivity provisions?",
-            "Have lenders indicated any covenant waivers if an adverse preliminary injunction is entered?"
-          ]
-        });
+        setResult(data.report);
+        if (data.activeTier && data.activeTier !== 'free') {
+          setSelectedTier(data.activeTier);
+        }
       }
-      setScansUsed(s => s + 1);
-    } catch (e) {
-      alert("Analysis error. Check your Gemini API key or try again.");
+    } catch (err) {
+      setError('Network error connecting to Veritas Diligence secure engine.');
     } finally {
       setLoading(false);
     }
   };
 
-  const copyMarkdown = () => {
+  const handleCopyReport = () => {
     if (!result) return;
-    const md = `## ${ticker} — 10-K Legal & Valuation Due Diligence\n- **Legal Risk Score:** ${result.riskScore}/100 (${result.severity})\n- **Estimated Exposure:** ${result.financialExposure}\n- **Valuation Multiple Impact:** ${result.multipleImpact}\n\n### Executive Assessment\n${result.summary}\n\n### Key Legal Red Flags\n${result.redFlags.map(f => `- ${f}`).join('\n')}\n\n### Due Diligence Questions for Management\n${result.managementQuestions.map(q => `1. ${q}`).join('\n')}`;
-    navigator.clipboard.writeText(md);
+    navigator.clipboard.writeText(result);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const CurrentIcon = selectedTool.icon;
+
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans">
-      <header className="border-b border-slate-800 bg-slate-900/70 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5">
-          <Scale className="w-6 h-6 text-emerald-400" />
-          <span className="font-bold text-lg tracking-tight">ClauseVault <span className="text-emerald-400">AI</span></span>
-          <span className="text-xs bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700">10-K Legal & Valuation Scanner</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="text-xs text-slate-400">{isPro ? 'PRO UNLIMITED' : `Free Scans: ${Math.max(0, 3 - scansUsed)}/3 left`}</span>
-          {!isPro && (
-            <button onClick={() => setShowPaywall(true)} className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs px-3.5 py-2 rounded-lg transition">
-              Upgrade Pro ($49/mo)
-            </button>
-          )}
+    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-amber-500/30 selection:text-amber-200">
+      {/* Top Institutional Bar */}
+      <header className="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur sticky top-0 z-30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-bold shadow-lg shadow-amber-500/20">
+              <Building2 className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-serif text-lg font-bold tracking-wide text-white">VERITAS DILIGENCE</span>
+                <span className="hidden sm:inline-block text-[10px] uppercase tracking-widest px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                  Institutional AI Boutique
+                </span>
+              </div>
+              <p className="text-[11px] text-slate-400 italic tracking-wider">Veni, Vidi, Diligence.</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4">
+            <a
+              href="#pricing"
+              className="text-xs sm:text-sm font-medium text-slate-300 hover:text-amber-400 transition"
+            >
+              3-in-1 Plans
+            </a>
+            <a
+              href="#pricing"
+              className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs sm:text-sm transition shadow-md shadow-amber-500/10"
+            >
+              Get Suite Access
+            </a>
+          </div>
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto p-6 grid md:grid-cols-12 gap-6">
-        <div className="md:col-span-6 space-y-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-400">Load Institutional Sample</label>
-              <div className="flex gap-2">
-                <button onClick={() => { setTicker('LYV'); setInputText(SAMPLES.livenation.text); }} className="text-xs bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded text-emerald-300">Live Nation (DOJ)</button>
-                <button onClick={() => { setTicker('APBX'); setInputText(SAMPLES.medtech.text); }} className="text-xs bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded text-amber-300">MedTech (FDA)</button>
-              </div>
-            </div>
-
-            <input
-              value={ticker}
-              onChange={e => setTicker(e.target.value.toUpperCase())}
-              placeholder="Ticker (e.g., LYV, NVDA)"
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500"
-            />
-
-            <textarea
-              rows={8}
-              value={inputText}
-              onChange={e => setInputText(e.target.value)}
-              placeholder="Paste SEC 10-K Item 1A (Risk Factors) or Item 3 (Legal Proceedings)..."
-              className="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-sm text-slate-200 focus:outline-none focus:border-emerald-500"
-            />
-
-            <div className="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2">
-              <Key className="w-4 h-4 text-slate-500 shrink-0" />
-              <input
-                type="password"
-                value={apiKey}
-                onChange={e => setApiKey(e.target.value)}
-                placeholder="Optional: Gemini API Key for live custom filings"
-                className="w-full bg-transparent text-xs text-slate-300 focus:outline-none"
-              />
-            </div>
-
-            <button
-              onClick={runAnalysis}
-              disabled={loading}
-              className="w-full bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-bold py-3 rounded-lg flex items-center justify-center gap-2 transition"
-            >
-              <Sparkles className="w-4 h-4" />
-              {loading ? 'Running Legal & Valuation Audit...' : 'Run 10-K Due Diligence Scan'}
-            </button>
-          </div>
-        </div>
-
-        <div className="md:col-span-6">
-          {!result ? (
-            <div className="h-full min-h-[360px] bg-slate-900/40 border border-dashed border-slate-800 rounded-xl flex flex-col items-center justify-center p-8 text-center text-slate-400">
-              <FileText className="w-10 h-10 text-slate-600 mb-3" />
-              <p className="font-medium text-slate-300">Ready for Institutional Filing Audit</p>
-              <p className="text-xs mt-1 max-w-sm">Paste any SEC 10-K litigation or risk factor disclosure to quantify legal exposure and EV/EBITDA multiple compression.</p>
-            </div>
-          ) : (
-            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                <div>
-                  <span className="text-xs text-slate-400">DUE DILIGENCE VERDICT ({ticker})</span>
-                  <div className="flex items-center gap-2 mt-0.5">
-                    <span className="text-2xl font-extrabold text-rose-400">{result.riskScore}/100</span>
-                    <span className="text-xs font-bold bg-rose-500/20 text-rose-300 px-2 py-0.5 rounded">{result.severity}</span>
-                  </div>
-                </div>
-                <button onClick={copyMarkdown} className="flex items-center gap-1.5 text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg">
-                  {copied ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copied ? 'Copied' : 'Copy Report'}
-                </button>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="bg-slate-950 p-3 rounded-lg border border-slate-800">
-                  <div className="text-[11px] text-slate-400 flex items-center gap-1"><ShieldAlert className="w-3.5 h-3.5 text-amber-400" /> Financial Exposure</div>
-                  <div className="text-xs font-semibold text-slate-100 mt-1">{result.financialExposure}</div>
-                </div>
-                <div className="bg-slate-950 p-3 rounded-lg border border-slate-800">
-                  <div className="text-[11px] text-slate-400 flex items-center gap-1"><TrendingDown className="w-3.5 h-3.5 text-rose-400" /> Valuation Impact</div>
-                  <div className="text-xs font-semibold text-slate-100 mt-1">{result.multipleImpact}</div>
-                </div>
-              </div>
-
-              <div>
-                <h4 className="text-xs font-semibold uppercase text-slate-400 mb-1">Legal & Valuation Thesis</h4>
-                <p className="text-xs text-slate-300 leading-relaxed">{result.summary}</p>
-              </div>
-
-              <div>
-                <h4 className="text-xs font-semibold uppercase text-slate-400 mb-1.5">Extracted Red Flags</h4>
-                <ul className="space-y-1.5">
-                  {result.redFlags.map((flag, idx) => (
-                    <li key={idx} className="text-xs text-slate-300 flex items-start gap-2">
-                      <span className="text-rose-400 font-bold">•</span> {flag}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="bg-slate-950/80 border border-slate-800 rounded-lg p-3">
-                <h4 className="text-xs font-semibold text-emerald-400 mb-1">Questions for Earnings Call / Management</h4>
-                <ul className="space-y-1">
-                  {result.managementQuestions.map((q, idx) => (
-                    <li key={idx} className="text-xs text-slate-300">{idx + 1}. {q}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          )}
-        </div>
-      </main>
-
-      {showPaywall && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4">
-            <div className="flex items-center gap-2 text-emerald-400">
-              <Lock className="w-5 h-5" />
-              <h3 className="font-bold text-lg text-white">Unlock ClauseVault AI Pro</h3>
-            </div>
-            <p className="text-sm text-slate-300">You have used your 3 free 10-K scans. Upgrade to run unlimited SEC filings, M&A risk audits, and export institutional Markdown reports.</p>
-            <a
-              href={STRIPE_PAYMENT_LINK}
-              target="_blank"
-              rel="noreferrer"
-              className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition"
-            >
-              Subscribe Now — $49/month <ArrowRight className="w-4 h-4" />
-            </a>
-            <div className="pt-2 border-t border-slate-800">
-              <label className="text-xs text-slate-400 block mb-1.5">Already subscribed? Enter your Pro Access Code:</label>
-              <div className="flex gap-2">
-                <input
-                  value={unlockCode}
-                  onChange={e => setUnlockCode(e.target.value)}
-                  placeholder="Enter code (e.g. CVPRO-2026)"
-                  className="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs"
-                />
-                <button onClick={handleUnlock} className="bg-slate-800 hover:bg-slate-700 px-3 py-2 rounded-lg text-xs font-semibold">Unlock</button>
-              </div>
-            </div>
-            <button onClick={() => setShowPaywall(false)} className="w-full text-xs text-slate-500 hover:text-slate-300 pt-1">Close</button>
-          </div>
+      {/* Checkout Success Banner */}
+      {checkoutSuccess && (
+        <div className="bg-emerald-950/90 border-b border-emerald-500/40 px-4 py-3 text-center text-sm text-emerald-200">
+          <span className="font-semibold text-emerald-400">Subscription Confirmed:</span> Your unified 3-in-1 License Key (unlocking ClauseVault AI, CovenantShield AI & DealParity AI) has been sent to your email. Paste it in the License Key box below.
         </div>
       )}
+
+      {/* Hero Section */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8 text-center">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs text-amber-400 mb-5">
+          <Layers className="w-3.5 h-3.5" />
+          <span>One Unified License • Three Specialized Institutional AI Engines</span>
+        </div>
+        <h1 className="font-serif text-3xl sm:text-5xl font-bold tracking-tight text-white max-w-4xl mx-auto leading-tight">
+          Forensic Legal & Financial Diligence Before Capital Is Committed.
+        </h1>
+        <p className="mt-4 text-slate-400 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
+          Detect hidden antitrust traps, J.Crew debt leakages, and working capital manipulation in seconds. Every paid membership unlocks <strong className="text-slate-200">all three software engines</strong> under a single license key.
+        </p>
+      </section>
+
+      {/* Interactive Workbench */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+        {/* 3 Software Engine Selector */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          {TOOLS.map((tool) => {
+            const Icon = tool.icon;
+            const active = selectedTool.id === tool.id;
+            return (
+              <button
+                key={tool.id}
+                onClick={() => {
+                  setSelectedTool(tool);
+                  setResult(null);
+                  setError('');
+                }}
+                className={`text-left p-5 rounded-xl border transition-all ${
+                  active
+                    ? 'bg-slate-900/95 border-amber-500/70 shadow-lg shadow-amber-500/10'
+                    : 'bg-slate-900/40 border-slate-800 hover:border-slate-700'
+                }`}
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className={`p-2 rounded-lg ${active ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-amber-400'}`}>
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <span className="font-serif font-bold text-base text-white">{tool.name}</span>
+                  </div>
+                  <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                    {tool.badge}
+                  </span>
+                </div>
+                <p className="text-xs text-slate-400 leading-relaxed">{tool.tagline}</p>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Control Bar: Tier & License Key */}
+        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 mb-6 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs uppercase tracking-wider text-slate-400 mr-1 flex items-center gap-1.5">
+              <Cpu className="w-3.5 h-3.5 text-amber-400" />
+              Analysis Depth:
+            </span>
+            {[
+              { id: 'free', label: 'Free Trial (1x)' },
+              { id: 'base', label: 'Base ($79)' },
+              { id: 'advanced', label: 'Advanced ($120)' },
+              { id: 'buffett', label: 'Buffett IC ($300)' }
+            ].map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setSelectedTier(t.id)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition ${
+                  selectedTier === t.id
+                    ? 'bg-amber-500 text-slate-950 font-semibold'
+                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <KeyRound className="w-4 h-4 text-amber-400 shrink-0" />
+            <input
+              type="text"
+              value={licenseKey}
+              onChange={(e) => handleSaveKey(e.target.value)}
+              placeholder="Enter 3-in-1 License Key (e.g. VD-XXXX-XXXX)"
+              className="w-full sm:w-72 bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none"
+            />
+          </div>
+        </div>
+
+        {/* Input & Output Split */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Document Input */}
+          <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-5 flex flex-col">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <CurrentIcon className="w-4 h-4 text-amber-400" />
+                <h2 className="font-semibold text-sm text-white">{selectedTool.name} — Source Clause / Filing</h2>
+              </div>
+              <button
+                onClick={() => setDocumentText(selectedTool.sampleText)}
+                className="text-xs text-amber-400 hover:text-amber-300 underline underline-offset-2"
+              >
+                Load Institutional Sample
+              </button>
+            </div>
+
+            <textarea
+              value={documentText}
+              onChange={(e) => setDocumentText(e.target.value)}
+              placeholder={selectedTool.placeholder}
+              rows={13}
+              className="w-full flex-1 bg-slate-950 border border-slate-800 focus:border-amber-500/60 rounded-lg p-3.5 text-xs sm:text-sm text-slate-200 placeholder-slate-600 outline-none resize-none font-mono leading-relaxed"
+            />
+
+            {error && (
+              <div className="mt-3 p-3 rounded-lg bg-red-950/60 border border-red-500/40 flex items-start gap-2 text-xs text-red-200">
+                <AlertTriangle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <button
+              onClick={handleRunAudit}
+              disabled={loading}
+              className="mt-4 w-full py-3 px-4 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 disabled:opacity-50 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-amber-500/15"
+            >
+              {loading ? (
+                <>
+                  <Sparkles className="w-4 h-4 animate-spin" />
+                  Running Forensic Diligence...
+                </>
+              ) : (
+                <>
+                  <ShieldAlert className="w-4 h-4" />
+                  Execute {selectedTool.name} Audit
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Audit Memorandum Output */}
+          <div className="bg-slate-900/60 border border-slate-800 rounded-xl p-5 flex flex-col">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Lock className="w-4 h-4 text-emerald-400" />
+                <h2 className="font-semibold text-sm text-white">Institutional Diligence Memorandum</h2>
+              </div>
+              {result && (
+                <button
+                  onClick={handleCopyReport}
+                  className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
+                >
+                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copied ? 'Copied' : 'Copy Memo'}
+                </button>
+              )}
+            </div>
+
+            <div className="flex-1 bg-slate-950 border border-slate-800 rounded-lg p-4 overflow-y-auto min-h-[320px] max-h-[520px]">
+              {result ? (
+                <div className="prose prose-invert prose-sm max-w-none whitespace-pre-wrap text-slate-200 leading-relaxed text-xs sm:text-sm">
+                  {result}
+                </div>
+              ) : (
+                <div className="h-full flex flex-col items-center justify-center text-center text-slate-500 px-6 py-12">
+                  <ShieldAlert className="w-10 h-10 text-slate-700 mb-3" />
+                  <p className="text-sm font-medium text-slate-400">Ready for Institutional Review</p>
+                  <p className="text-xs mt-1 max-w-sm">
+                    Select any of the 3 engines above, paste contractual language or click "Load Institutional Sample", and run your audit.
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Pricing Section: Explicitly 3-in-1 Suite */}
+        <section id="pricing" className="mt-20 pt-10 border-t border-slate-800/80">
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-xs font-semibold text-amber-400 mb-4">
+              <Layers className="w-3.5 h-3.5" />
+              <span>1 LICENSE = ALL 3 SOFTWARE ENGINES INCLUDED</span>
+            </div>
+            <h2 className="font-serif text-2xl sm:text-4xl font-bold text-white">
+              Unified 3-in-1 Boutique Memberships
+            </h2>
+            <p className="mt-3 text-slate-400 text-sm sm:text-base">
+              You do not pay per tool. Every paid subscription delivers a single personal license key that unlocks <strong className="text-white">ClauseVault AI</strong>, <strong className="text-white">CovenantShield AI</strong>, and <strong className="text-white">DealParity AI</strong> simultaneously across up to 2 devices.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {TIERS.map((tier) => (
+              <div
+                key={tier.id}
+                className={`rounded-2xl p-6 flex flex-col justify-between border ${
+                  tier.highlight
+                    ? 'bg-slate-900 border-amber-500 shadow-xl shadow-amber-500/10 relative'
+                    : 'bg-slate-900/50 border-slate-800'
+                }`}
+              >
+                {tier.badge && (
+                  <span className="absolute -top-3 right-5 px-3 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-bold tracking-wider">
+                    {tier.badge}
+                  </span>
+                )}
+
+                <div>
+                  <h3 className="font-serif text-xl font-bold text-white">{tier.name}</h3>
+                  <p className="text-xs text-amber-400 font-medium mt-1">{tier.subtitle}</p>
+
+                  <div className="mt-4 flex items-baseline gap-1">
+                    <span className="text-3xl font-bold text-white">{tier.price}</span>
+                    <span className="text-xs text-slate-400">{tier.period}</span>
+                  </div>
+
+                  <ul className="mt-6 space-y-3">
+                    {tier.features.map((feat, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5 text-xs text-slate-300 leading-relaxed">
+                        <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="mt-8">
+                  {tier.link ? (
+                    <a
+                      href={tier.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`w-full py-2.5 px-4 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${
+                        tier.highlight
+                          ? 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                          : 'bg-slate-800 hover:bg-slate-700 text-white'
+                      }`}
+                    >
+                      {tier.cta}
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </a>
+                  ) : (
+                    <button
+                      onClick={() => {
+                        setSelectedTier('free');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="w-full py-2.5 px-4 rounded-lg text-xs font-semibold bg-slate-800/70 text-slate-300 hover:bg-slate-800 transition"
+                    >
+                      {tier.cta}
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-slate-900 py-8 text-center text-xs text-slate-500">
+        <p className="font-serif text-slate-400">VERITAS DILIGENCE — Veni, Vidi, Diligence.</p>
+        <p className="mt-1">Institutional AI decision-support software. Not legal, tax, or investment advice.</p>
+      </footer>
     </div>
   );
 }
