@@ -68,7 +68,6 @@ export default async function handler(req, res) {
       return res.status(403).json({ error: 'This subscription has been canceled or suspended.' });
     }
 
-    // Device Lock: max 2 devices per license
     const devices = Array.isArray(licenseData.devices) ? licenseData.devices : [];
     const currentDevice = deviceId || 'default_device';
 
@@ -108,7 +107,7 @@ export default async function handler(req, res) {
 
   try {
     const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_KEY}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_KEY.trim())}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -128,14 +127,22 @@ export default async function handler(req, res) {
     );
 
     const geminiData = await geminiRes.json();
+
+    if (!geminiRes.ok || geminiData.error) {
+      const exactMsg = geminiData?.error?.message || `HTTP ${geminiRes.status}`;
+      console.error('Gemini API Error:', exactMsg);
+      return res.status(502).json({ error: `Gemini API Error: ${exactMsg}` });
+    }
+
     const report = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
 
     if (!report) {
-      return res.status(502).json({ error: 'AI engine returned an empty response. Please verify GEMINI_API_KEY.' });
+      return res.status(502).json({ error: 'AI engine returned an empty response.' });
     }
 
     return res.status(200).json({ report, activeTier });
   } catch (err) {
-    return res.status(500).json({ error: 'Error communicating with AI diligence engine.' });
+    console.error('Audit Handler Exception:', err);
+    return res.status(500).json({ error: `Error communicating with AI diligence engine: ${err.message}` });
   }
 }
