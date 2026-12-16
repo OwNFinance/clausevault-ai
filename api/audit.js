@@ -106,41 +106,43 @@ export default async function handler(req, res) {
   const systemPrompt = `${toolPrompts[tool] || toolPrompts.clausevault}\n\n${tierInstructions[activeTier] || tierInstructions.base}\n\nWrite in authoritative, institutional Wall Street English. Use clear headings and bullet points.`;
 
   try {
-    const geminiRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(GEMINI_KEY.trim())}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [
-            {
-              role: 'user',
-              parts: [{ text: `${systemPrompt}\n\n--- SOURCE DOCUMENT TEXT ---\n${text}` }]
+    const models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash'];
+    let lastError = 'AI engine returned an empty response.';
+
+    for (const modelName of models) {
+      const geminiRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(GEMINI_KEY.trim())}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [
+              {
+                role: 'user',
+                parts: [{ text: `${systemPrompt}\n\n--- SOURCE DOCUMENT TEXT ---\n${text}` }]
+              }
+            ],
+            generationConfig: {
+              temperature: 0.2,
+              maxOutputTokens: 4096
             }
-          ],
-          generationConfig: {
-            temperature: 0.2,
-            maxOutputTokens: 4096
-          }
-        })
+          })
+        }
+      );
+
+      const geminiData = await geminiRes.json();
+
+      if (geminiRes.ok && !geminiData.error) {
+        const report = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (report) {
+          return res.status(200).json({ report, activeTier });
+        }
+      } else {
+        lastError = geminiData?.error?.message || `HTTP ${geminiRes.status}`;
       }
-    );
-
-    const geminiData = await geminiRes.json();
-
-    if (!geminiRes.ok || geminiData.error) {
-      const exactMsg = geminiData?.error?.message || `HTTP ${geminiRes.status}`;
-      console.error('Gemini API Error:', exactMsg);
-      return res.status(502).json({ error: `Gemini API Error: ${exactMsg}` });
     }
 
-    const report = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-    if (!report) {
-      return res.status(502).json({ error: 'AI engine returned an empty response.' });
-    }
-
-    return res.status(200).json({ report, activeTier });
+    return res.status(502).json({ error: `Gemini API Error: ${lastError}` });
   } catch (err) {
     console.error('Audit Handler Exception:', err);
     return res.status(500).json({ error: `Error communicating with AI diligence engine: ${err.message}` });
