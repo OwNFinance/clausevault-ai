@@ -131,8 +131,10 @@ function getOrCreateDeviceId() {
   }
   return id;
 }
-
 export default function App() {
+  React.useEffect(() => {
+    fetch('/api/visit', { method: 'POST' }).catch(() => {});
+  }, []);
   const [selectedTool, setSelectedTool] = useState(TOOLS[0]);
   const [selectedTier, setSelectedTier] = useState('free');
   const [licenseKey, setLicenseKey] = useState('');
