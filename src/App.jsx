@@ -14,7 +14,10 @@ import {
   Copy,
   Check,
   Building2,
-  Layers
+  Layers,
+  UserCheck,
+  Mail,
+  ExternalLink
 } from 'lucide-react';
 
 // I TUOI 3 LINK DI PAGAMENTO STRIPE REALI
@@ -93,7 +96,7 @@ const TIERS = [
     period: '/month',
     subtitle: 'All 3 AI Software Engines Included (3-in-1)',
     highlight: true,
-    badge: 'MOST POPULAR',
+    badge: 'RECOMMENDED',
     cta: 'Subscribe — Advanced ($120/mo)',
     link: STRIPE_LINKS.advanced,
     features: [
@@ -471,12 +474,12 @@ export default function App() {
                 key={tier.id}
                 className={`rounded-2xl p-6 flex flex-col justify-between border ${
                   tier.highlight
-                    ? 'bg-slate-900 border-amber-500 shadow-xl shadow-amber-500/10 relative'
+                    ? 'bg-slate-900 border-amber-500/80 shadow-xl shadow-amber-500/10 relative'
                     : 'bg-slate-900/50 border-slate-800'
                 }`}
               >
                 {tier.badge && (
-                  <span className="absolute -top-3 right-5 px-3 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-bold tracking-wider">
+                  <span className="absolute -top-3 right-5 px-3 py-0.5 rounded-full bg-slate-950 text-amber-400 border border-amber-500/50 text-[10px] font-semibold tracking-wider uppercase">
                     {tier.badge}
                   </span>
                 )}
@@ -547,11 +550,11 @@ export default function App() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             {/* Card 1: Bespoke Single-Filing Deep-Dive */}
-            <div className="rounded-2xl p-6 flex flex-col justify-between bg-slate-900 border border-amber-500 shadow-xl shadow-amber-500/10 relative">
-              <span className="absolute -top-3 right-5 px-3 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-bold tracking-wider uppercase">
-                Launch Rate — Limited Slots
+            <div className="rounded-2xl p-6 flex flex-col justify-between bg-slate-900 border border-amber-500/70 shadow-xl shadow-amber-500/10 relative">
+              <span className="absolute -top-3 right-5 px-3 py-0.5 rounded-full bg-slate-950 text-amber-400 border border-amber-500/50 text-[10px] font-semibold tracking-wider uppercase">
+                Founding Client Rate
               </span>
               <div>
                 <h3 className="font-serif text-xl font-bold text-white">Bespoke Single-Filing Deep-Dive</h3>
@@ -593,7 +596,7 @@ export default function App() {
                 <p className="text-xs text-amber-400 font-medium mt-1">Dedicated ongoing diligence for active portfolios</p>
                 <div className="mt-4 flex items-baseline gap-2">
                   <span className="text-3xl font-bold text-white">From $1,500</span>
-                  <span className="text-xs text-slate-400">/month · 2 client slots open</span>
+                  <span className="text-xs text-slate-400">/month · limited capacity</span>
                 </div>
                 <ul className="mt-6 space-y-3">
                   <li className="flex items-start gap-2.5 text-xs text-slate-300 leading-relaxed">
@@ -613,13 +616,63 @@ export default function App() {
             </div>
           </div>
 
+          {/* Principal Analyst Bio (Trust Block) */}
+          <div className="max-w-3xl mx-auto mb-10 rounded-xl bg-slate-900/50 border border-slate-800 p-6 flex flex-col sm:flex-row items-start gap-5">
+            <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center shrink-0">
+              <UserCheck className="w-6 h-6 text-amber-400" />
+            </div>
+            <div className="flex-1">
+              <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                <h3 className="font-serif text-lg font-bold text-white">Jacopo Gazzaneo</h3>
+                <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                  Founder &amp; Principal Analyst
+                </span>
+              </div>
+              <p className="text-xs text-slate-300 leading-relaxed mb-3">
+                Investment &amp; Due Diligence Analyst at <strong className="text-white">SBG</strong>, specializing in the intersection of <strong className="text-white">corporate law, forensic credit analysis, and financial modeling</strong>. Master&apos;s Degree in Law (LL.M. equiv.) and CFI Financial Analysis &amp; Modeling certified. Background across corporate finance, debt sustainability (DSCR), and NPL/Real Estate asset evaluation. <strong className="text-white">Independent Trader &amp; Value Investor (2018–Present)</strong> and builder of proprietary AI legal-financial diligence engines.
+              </p>
+              <p className="text-xs text-slate-400 leading-relaxed mb-4">
+                Every bespoke $350 memorandum and retainer teardown is reviewed and signed off personally—no outsourced juniors, strict confidentiality.
+              </p>
+              <div className="flex flex-wrap items-center gap-4 text-xs">
+                <a
+                  href="https://www.linkedin.com/in/jacopo-gazzaneo-347852411"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-amber-400 hover:text-amber-300 transition inline-flex items-center gap-1 font-medium"
+                >
+                  LinkedIn Profile
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+                <a
+                  href="https://x.com/Diligence_ai"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-slate-300 hover:text-amber-400 transition inline-flex items-center gap-1"
+                >
+                  X (@Diligence_ai)
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+                <a
+                  href="https://www.reddit.com/user/Kitchen_Bat8816/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-slate-300 hover:text-amber-400 transition inline-flex items-center gap-1"
+                >
+                  Reddit Research
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            </div>
+          </div>
+
           {/* Contact Form (Formspree) */}
           <div className="max-w-2xl mx-auto rounded-2xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8">
             <h3 className="font-serif text-xl font-bold text-white text-center mb-1">
               Request an Audit or Reserve a Slot
             </h3>
             <p className="text-xs text-slate-400 text-center mb-6">
-              Replies directly from our senior analyst within 24 hours.
+              Replies directly from the principal analyst within 24 hours.
             </p>
             <form action="https://formspree.io/f/mdezlzev" method="POST" className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -651,7 +704,7 @@ export default function App() {
                   name="service"
                   className="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-white outline-none"
                 >
-                  <option value="Bespoke Single-Filing Deep-Dive ($350 Launch Rate)">Bespoke Single-Filing Deep-Dive ($350 Launch Rate)</option>
+                  <option value="Bespoke Single-Filing Deep-Dive ($350 Founding Rate)">Bespoke Single-Filing Deep-Dive ($350 Founding Rate)</option>
                   <option value="Fractional Senior Analyst Retainer ($1,500/mo)">Fractional Senior Analyst Retainer ($1,500/mo)</option>
                   <option value="Custom Question">Custom Question</option>
                 </select>
@@ -681,9 +734,52 @@ export default function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-slate-900 py-8 text-center text-xs text-slate-500">
-        <p className="font-serif text-slate-400">VERITAS DILIGENCE — Veni, Vidi, Diligence.</p>
-        <p className="mt-1">Institutional AI decision-support software. Not legal, tax, or investment advice.</p>
+      <footer className="border-t border-slate-900 bg-slate-950 py-10 px-4">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-slate-500">
+          <div className="text-center md:text-left">
+            <p className="font-serif text-sm font-bold text-slate-300 tracking-wide">VERITAS DILIGENCE</p>
+            <p className="italic text-slate-500 mt-0.5">Veni, Vidi, Diligence. · Independent Legal &amp; Financial Research</p>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-5">
+            <a href="#pricing" className="hover:text-amber-400 transition">3-in-1 Plans</a>
+            <a href="#bespoke" className="hover:text-amber-400 transition inline-flex items-center gap-1">
+              <Mail className="w-3.5 h-3.5" />
+              Contact / Bespoke Audit
+            </a>
+            <a
+              href="https://www.linkedin.com/in/jacopo-gazzaneo-347852411"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-amber-400 transition inline-flex items-center gap-1"
+            >
+              LinkedIn
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            <a
+              href="https://x.com/Diligence_ai"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-amber-400 transition inline-flex items-center gap-1"
+            >
+              X (@Diligence_ai)
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            <a
+              href="https://www.reddit.com/user/Kitchen_Bat8816/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-amber-400 transition inline-flex items-center gap-1"
+            >
+              Reddit Research
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </div>
+
+          <p className="text-[11px] text-slate-600 text-center md:text-right max-w-xs">
+            Institutional AI decision-support software. Not legal, tax, or investment advice.
+          </p>
+        </div>
       </footer>
     </div>
   );
