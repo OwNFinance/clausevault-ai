@@ -131,6 +131,7 @@ function getOrCreateDeviceId() {
   }
   return id;
 }
+
 export default function App() {
   React.useEffect(() => {
     fetch('/api/visit', { method: 'POST' }).catch(() => {});
@@ -241,6 +242,12 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-4">
+            <a
+              href="#bespoke"
+              className="hidden sm:inline-block text-xs sm:text-sm font-medium text-amber-400 hover:text-amber-300 transition"
+            >
+              Bespoke Audit
+            </a>
             <a
               href="#pricing"
               className="text-xs sm:text-sm font-medium text-slate-300 hover:text-amber-400 transition"
@@ -522,6 +529,153 @@ export default function App() {
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+
+        {/* Institutional Analyst-Verified Diligence & Formspree Contact */}
+        <section id="bespoke" className="mt-20 pt-10 border-t border-slate-800/80">
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-xs font-semibold text-amber-400 mb-4">
+              <ShieldAlert className="w-3.5 h-3.5" />
+              <span>HUMAN-VERIFIED • BUY-SIDE GRADE</span>
+            </div>
+            <h2 className="font-serif text-2xl sm:text-4xl font-bold text-white">
+              Institutional-Grade, Analyst-Verified Diligence
+            </h2>
+            <p className="mt-3 text-slate-400 text-sm sm:text-base leading-relaxed">
+              Software flags the clauses. Senior experience prices the risk. Built for active investors, boutique funds, and family offices who need Investment-Committee-ready footnote verification on top of Veritas Diligence.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+            {/* Card 1: Bespoke Single-Filing Deep-Dive */}
+            <div className="rounded-2xl p-6 flex flex-col justify-between bg-slate-900 border border-amber-500 shadow-xl shadow-amber-500/10 relative">
+              <span className="absolute -top-3 right-5 px-3 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-bold tracking-wider uppercase">
+                Launch Rate — Limited Slots
+              </span>
+              <div>
+                <h3 className="font-serif text-xl font-bold text-white">Bespoke Single-Filing Deep-Dive</h3>
+                <p className="text-xs text-amber-400 font-medium mt-1">Conducted personally by a senior credit &amp; forensic analyst</p>
+                <div className="mt-4 flex items-baseline gap-2.5">
+                  <span className="text-lg font-medium text-slate-500 line-through">$500</span>
+                  <span className="text-3xl font-bold text-white">$350</span>
+                  <span className="text-xs text-slate-400">one-time · 48-hour turnaround</span>
+                </div>
+                <ul className="mt-6 space-y-3">
+                  <li className="flex items-start gap-2.5 text-xs text-slate-300 leading-relaxed">
+                    <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <span>Investment-Committee-ready PDF memo (4–6 pages)</span>
+                  </li>
+                  <li className="flex items-start gap-2.5 text-xs text-slate-300 leading-relaxed">
+                    <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <span>Off-balance-sheet SPE &amp; VIE consolidation testing (ASC 810)</span>
+                  </li>
+                  <li className="flex items-start gap-2.5 text-xs text-slate-300 leading-relaxed">
+                    <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <span>Revenue recognition shifts (ASC 606) &amp; covenant trap analysis</span>
+                  </li>
+                  <li className="flex items-start gap-2.5 text-xs text-slate-300 leading-relaxed">
+                    <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <span>True economic leverage: leases, contingent liabilities &amp; FCF vs. GAAP gap</span>
+                  </li>
+                  <li className="flex items-start gap-2.5 text-xs text-slate-300 leading-relaxed">
+                    <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <span>Direct follow-up Q&amp;A on the findings</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            {/* Card 2: Fractional Senior Analyst Retainer */}
+            <div className="rounded-2xl p-6 flex flex-col justify-between bg-slate-900/50 border border-slate-800">
+              <div>
+                <h3 className="font-serif text-xl font-bold text-white">Fractional Senior Analyst Retainer</h3>
+                <p className="text-xs text-amber-400 font-medium mt-1">Dedicated ongoing diligence for active portfolios</p>
+                <div className="mt-4 flex items-baseline gap-2">
+                  <span className="text-3xl font-bold text-white">From $1,500</span>
+                  <span className="text-xs text-slate-400">/month · 2 client slots open</span>
+                </div>
+                <ul className="mt-6 space-y-3">
+                  <li className="flex items-start gap-2.5 text-xs text-slate-300 leading-relaxed">
+                    <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <span>Ongoing 10-K / 10-Q watchlist monitoring</span>
+                  </li>
+                  <li className="flex items-start gap-2.5 text-xs text-slate-300 leading-relaxed">
+                    <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <span>Priority teardowns on newly released SEC filings</span>
+                  </li>
+                  <li className="flex items-start gap-2.5 text-xs text-slate-300 leading-relaxed">
+                    <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                    <span>Custom credit risk memos &amp; direct analyst access</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          {/* Contact Form (Formspree) */}
+          <div className="max-w-2xl mx-auto rounded-2xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8">
+            <h3 className="font-serif text-xl font-bold text-white text-center mb-1">
+              Request an Audit or Reserve a Slot
+            </h3>
+            <p className="text-xs text-slate-400 text-center mb-6">
+              Replies directly from our senior analyst within 24 hours.
+            </p>
+            <form action="https://formspree.io/f/mdezlzev" method="POST" className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1.5">Your Name / Firm</label>
+                  <input
+                    type="text"
+                    name="name"
+                    required
+                    placeholder="e.g. Marco Rossi / Alpha Capital"
+                    className="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-300 mb-1.5">Email Address</label>
+                  <input
+                    type="email"
+                    name="email"
+                    required
+                    placeholder="name@firm.com"
+                    className="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">Service Type</label>
+                <select
+                  name="service"
+                  className="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-white outline-none"
+                >
+                  <option value="Bespoke Single-Filing Deep-Dive ($350 Launch Rate)">Bespoke Single-Filing Deep-Dive ($350 Launch Rate)</option>
+                  <option value="Fractional Senior Analyst Retainer ($1,500/mo)">Fractional Senior Analyst Retainer ($1,500/mo)</option>
+                  <option value="Custom Question">Custom Question</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1.5">Ticker, Filing or Question</label>
+                <textarea
+                  name="message"
+                  rows={4}
+                  required
+                  placeholder="e.g. $AVGO FY26 10-K, credit agreement review, or specific footnote question..."
+                  className="w-full bg-slate-950 border border-slate-700 focus:border-amber-500 rounded-lg px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 outline-none resize-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-3 px-4 rounded-lg bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 transition shadow-lg shadow-amber-500/15"
+              >
+                Request Audit / Reserve Slot
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
           </div>
         </section>
       </main>
